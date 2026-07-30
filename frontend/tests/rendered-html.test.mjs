@@ -30,6 +30,7 @@ test("server-renders the product shell and metadata", async () => {
 
   const html = await response.text();
   assert.match(html, /<html lang="zh-CN">/);
+  assert.match(html, /data-app="gyl-store-ai-system"/);
   assert.match(html, /<title>宫延楼门店超级 AI 系统<\/title>/);
   assert.match(html, /门店数据、客户跟进、团队案例与 AI 经营分析一体化工作台/);
   assert.match(html, /宫延楼门店超级 AI 系统/);

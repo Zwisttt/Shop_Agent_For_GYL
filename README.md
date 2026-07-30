@@ -30,6 +30,8 @@ chmod +x ./*.command scripts/*.py
 启动-门店超级AI系统.bat
 ```
 
+Windows 启动入口兼容系统自带的 Windows PowerShell 5.1，不要求额外安装 PowerShell 7。
+
 启动器会自动完成：
 
 1. 检查 Python 3.11+ 和 Node.js 22.13+；

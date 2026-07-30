@@ -3,7 +3,7 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $Root
 
 Write-Host "==========================================================" -ForegroundColor DarkGreen
-Write-Host " 宫延楼 · 门店超级 AI 系统（Windows）" -ForegroundColor Green
+Write-Host " GYL Store Super AI System (Windows)" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor DarkGreen
 
 function Refresh-Path {
@@ -12,19 +12,34 @@ function Refresh-Path {
     $env:Path = "$machinePath;$userPath"
 }
 
-function Test-Python {
-    try {
-        $result = & python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" 2>$null
-        return $LASTEXITCODE -eq 0
-    } catch {
-        return $false
+function Get-PythonCommand {
+    foreach ($commandName in @("python", "py")) {
+        if (-not (Get-Command $commandName -ErrorAction SilentlyContinue)) {
+            continue
+        }
+        try {
+            if ($commandName -eq "py") {
+                $versionText = & py -3 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>$null
+            } else {
+                $versionText = & python -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>$null
+            }
+            if ($LASTEXITCODE -eq 0 -and [version](([string]$versionText).Trim()) -ge [version]"3.11") {
+                return $commandName
+            }
+        } catch {
+            continue
+        }
     }
+    return $null
 }
 
 function Test-Node {
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+        return $false
+    }
     try {
-        & node -e "const [a,b]=process.versions.node.split('.').map(Number); process.exit(a>22||(a===22&&b>=13)?0:1)" 2>$null
-        return $LASTEXITCODE -eq 0
+        $versionText = & node -p 'process.versions.node' 2>$null
+        return $LASTEXITCODE -eq 0 -and [version](([string]$versionText).Trim()) -ge [version]"22.13"
     } catch {
         return $false
     }
@@ -35,30 +50,41 @@ function Ensure-Winget {
         return
     }
     Start-Process "ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1"
-    throw "未检测到 winget。已打开 Microsoft Store，请安装“应用安装程序”后重新双击启动。"
+    throw "winget is missing. Install App Installer from Microsoft Store, then run this launcher again."
 }
 
-if (-not (Test-Python)) {
+$PythonCommand = Get-PythonCommand
+if (-not $PythonCommand) {
     Ensure-Winget
-    Write-Host "正在安装 Python 3.13…" -ForegroundColor Yellow
-    winget install --id Python.Python.3.13 -e --source winget --silent --accept-package-agreements --accept-source-agreements
+    Write-Host "Installing Python 3.13..." -ForegroundColor Yellow
+    & winget install --id Python.Python.3.13 -e --source winget --silent --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) {
+        throw "Python installation failed with exit code $LASTEXITCODE."
+    }
     Refresh-Path
+    $PythonCommand = Get-PythonCommand
 }
 
 if (-not (Test-Node)) {
     Ensure-Winget
-    Write-Host "正在安装 Node.js LTS…" -ForegroundColor Yellow
-    winget install --id OpenJS.NodeJS.LTS -e --source winget --silent --accept-package-agreements --accept-source-agreements
+    Write-Host "Installing Node.js LTS..." -ForegroundColor Yellow
+    & winget install --id OpenJS.NodeJS.LTS -e --source winget --silent --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) {
+        throw "Node.js installation failed with exit code $LASTEXITCODE."
+    }
     Refresh-Path
 }
 
-if (-not (Test-Python)) {
-    throw "Python 安装后仍不可用，请重启电脑后再次双击启动。"
+if (-not $PythonCommand) {
+    throw "Python is still unavailable. Restart Windows and run this launcher again."
 }
 if (-not (Test-Node)) {
-    throw "Node.js 安装后仍不可用，请重启电脑后再次双击启动。"
+    throw "Node.js is still unavailable. Restart Windows and run this launcher again."
 }
 
-& python (Join-Path $Root "scripts\launcher.py")
+if ($PythonCommand -eq "py") {
+    & py -3 (Join-Path $Root "scripts\launcher.py")
+} else {
+    & python (Join-Path $Root "scripts\launcher.py")
+}
 exit $LASTEXITCODE
-

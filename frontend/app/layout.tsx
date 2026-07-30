@@ -13,7 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body data-app="gyl-store-ai-system">{children}</body>
     </html>
   );
 }

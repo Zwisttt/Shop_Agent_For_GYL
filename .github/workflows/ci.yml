@@ -6,6 +6,27 @@ on:
   pull_request:
 
 jobs:
+  windows-launchers:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          foreach ($scriptPath in @("scripts/windows/start.ps1", "scripts/windows/stop.ps1")) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $scriptPath),
+              [ref]$tokens,
+              [ref]$parseErrors
+            ) > $null
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | Format-List
+              exit 1
+            }
+          }
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
