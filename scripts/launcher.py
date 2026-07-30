@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import atexit
 import hashlib
 import os
@@ -296,7 +297,17 @@ def handle_signal(_signum, _frame) -> None:
     raise SystemExit(0)
 
 
-def main() -> int:
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Launch the GYL Store AI system.")
+    parser.add_argument(
+        "--smoke-test",
+        action="store_true",
+        help="Start both services, verify readiness, then stop them.",
+    )
+    return parser.parse_args()
+
+
+def main(smoke_test: bool = False) -> int:
     RUNTIME.mkdir(parents=True, exist_ok=True)
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
@@ -311,9 +322,14 @@ def main() -> int:
     heading("启动本地服务")
     start_services(python, npm)
 
-    webbrowser.open("http://localhost:3000")
+    if not smoke_test:
+        webbrowser.open("http://localhost:3000")
     print("\n系统地址：http://localhost:3000", flush=True)
     print("接口文档：http://127.0.0.1:8000/docs", flush=True)
+
+    if smoke_test:
+        print("\n✓ 前后端 Windows 启动冒烟测试通过", flush=True)
+        return 0
 
     if not PROCESSES:
         print("\n服务原本就在运行，已为你打开浏览器。", flush=True)
@@ -331,7 +347,8 @@ def main() -> int:
 
 if __name__ == "__main__":
     try:
-        raise SystemExit(main())
+        arguments = parse_args()
+        raise SystemExit(main(smoke_test=arguments.smoke_test))
     except KeyboardInterrupt:
         shutdown()
         raise SystemExit(0)
