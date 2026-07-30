@@ -1,0 +1,45 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+.codex/
+.vite/
+*.swp
+
+# 私人材料：合同、产品原文、客户资料等
+private/
+secrets/
+宫延楼门店辅助系统 - 产品架构文档.docx
+.codex_doc_review/
+
+# 运行时生成内容
+runtime/
+*.log
+*.pid
+
+# 前端本地依赖、构建和私密配置
+frontend/node_modules/
+frontend/.next/
+frontend/.vinext/
+frontend/dist/
+frontend/.wrangler/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+frontend/tsconfig.tsbuildinfo
+
+# 后端虚拟环境、数据库、上传和私密配置
+backend/.venv/
+backend/data/
+backend/uploads/
+backend/.env
+backend/.env.local
+**/__pycache__/
+*.py[cod]
+
+# 测试与覆盖率
+coverage/
+.pytest_cache/
+.coverage
